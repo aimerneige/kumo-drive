@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"gorm.io/gorm"
 
@@ -16,6 +17,25 @@ import (
 	"kumo/internal/model"
 	"kumo/internal/textnorm"
 )
+
+type uploadState struct {
+	sync.Mutex             // held while a chunk is written
+	gone       atomic.Bool // set when the upload is dropped
+}
+
+// Read end of a chunk that stops once its upload has been dropped.
+type chunkReader struct {
+	io.Reader
+	st *uploadState
+}
+
+func (r chunkReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	if r.st.gone.Load() {
+		return 0, apierr.NotFound
+	}
+	return n, err
+}
 
 func (s *Service) uploadPath(id string) string { return filepath.Join(s.dir, "uploads", id) }
 
@@ -40,6 +60,9 @@ func (s *Service) StartUpload(u *model.User, parentID, name string, size int64, 
 			return err
 		}
 		if err := s.checkQuota(tx, p.OwnerID, size, ""); err != nil {
+			return err
+		}
+		if err := s.checkNodes(tx, p.OwnerID, 1); err != nil {
 			return err
 		}
 		up = &model.Upload{ID: model.NewID(), UserID: u.ID, OwnerID: p.OwnerID, ParentID: p.ID, Name: name, Size: size, Replace: replace}
@@ -74,10 +97,13 @@ func (s *Service) GetUpload(u *model.User, id string) (*model.Upload, error) {
 // drops is kept, so the client can resume from Received. The node is returned
 // once the last byte is in.
 func (s *Service) WriteChunk(u *model.User, id string, offset int64, body io.Reader) (*model.Upload, *model.Node, error) {
-	l, _ := s.uploads.LoadOrStore(id, &sync.Mutex{})
-	mu := l.(*sync.Mutex)
-	mu.Lock()
-	defer mu.Unlock()
+	if _, err := s.GetUpload(u, id); err != nil {
+		return nil, nil, err
+	}
+	l, _ := s.uploads.LoadOrStore(id, &uploadState{})
+	st := l.(*uploadState)
+	st.Lock()
+	defer st.Unlock()
 	up, err := s.GetUpload(u, id)
 	if err != nil {
 		s.uploads.Delete(id)
@@ -94,9 +120,12 @@ func (s *Service) WriteChunk(u *model.User, id string, offset int64, body io.Rea
 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
 		return nil, nil, err
 	}
-	written, copyErr := io.Copy(f, io.LimitReader(body, up.Size-offset))
+	written, copyErr := io.Copy(f, chunkReader{io.LimitReader(body, up.Size-offset), st})
 	if err := f.Close(); err != nil {
 		return nil, nil, err
+	}
+	if st.gone.Load() {
+		return nil, nil, apierr.NotFound
 	}
 	up.Received += written
 	if err := s.DB.Model(up).Select("received", "updated_at").Updates(up).Error; err != nil {
@@ -119,9 +148,15 @@ func (s *Service) CancelUpload(u *model.User, id string) error {
 }
 
 func (s *Service) dropUpload(up *model.Upload) {
+	// The row goes first: a chunk that starts later finds nothing, and one
+	// already running has its state in the map.
 	s.DB.Delete(up)
+	if st, ok := s.uploads.LoadAndDelete(up.ID); ok {
+		st.(*uploadState).gone.Store(true)
+	}
+	// A stalled request may keep the file open, so free its space right away.
+	os.Truncate(s.uploadPath(up.ID), 0)
 	os.Remove(s.uploadPath(up.ID))
-	s.uploads.Delete(up.ID)
 }
 
 // finish turns a complete upload into a node. Access and quota are checked
@@ -179,7 +214,11 @@ func (s *Service) finish(u *model.User, up *model.Upload) (*model.Node, error) {
 		if err := addUsage(tx, p.OwnerID, delta); err != nil {
 			return err
 		}
-		return tx.Delete(up).Error
+		res := tx.Delete(up)
+		if res.Error == nil && res.RowsAffected == 0 {
+			return apierr.NotFound // cancelled meanwhile; the file may be truncated
+		}
+		return res.Error
 	})
 	if err != nil {
 		os.Remove(s.blobPath(blob))

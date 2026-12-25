@@ -5,7 +5,10 @@ services:
   kumo:
     build: .
     restart: unless-stopped
-    ports: ["8090:8090"]
+    # 只监听本机，由同机的 HTTPS 反向代理对外。没有代理、要在内网直接访问时改为 "8090:8090"。
+    ports: ["127.0.0.1:8090:8090"]
+    environment: { GOMEMLIMIT: 512MiB }
+    mem_limit: 1g
     volumes: ["kumo:/data"]
 volumes:
   kumo:

@@ -80,7 +80,12 @@
       "user_updated": "ユーザー {target} を編集",
       "user_deleted": "ユーザー {target} を削除",
       "settings_updated": "サーバー設定を変更",
-      "link_created": "「{target}」の公開リンクを作成"
+      "link_created": "「{target}」の公開リンクを作成",
+      "link_deleted": "「{target}」の公開リンクを削除",
+      "share_set": "{target} と項目を共有",
+      "share_removed": "{target} との共有を解除",
+      "purged": "項目を完全に削除（{target}）",
+      "trash_emptied": "ゴミ箱を空にした"
     }
   }
 }

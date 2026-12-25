@@ -301,7 +301,11 @@ func (a *API) batch(op string) handler {
 		case "restore":
 			return nil, a.drive.Restore(u, in.IDs)
 		case "purge":
-			return nil, a.drive.Purge(u, in.IDs)
+			err := a.drive.Purge(u, in.IDs)
+			if err == nil {
+				a.audit(c, u, "purged", strconv.Itoa(len(in.IDs)))
+			}
+			return nil, err
 		}
 		if !in.Starred {
 			return nil, a.db.Where("user_id = ? AND node_id IN ?", u.ID, in.IDs).Delete(&model.Star{}).Error
@@ -318,8 +322,12 @@ func (a *API) batch(op string) handler {
 	}
 }
 
-func (a *API) emptyTrash(_ *gin.Context, u *model.User) (any, error) {
-	return nil, a.drive.EmptyTrash(u)
+func (a *API) emptyTrash(c *gin.Context, u *model.User) (any, error) {
+	err := a.drive.EmptyTrash(u)
+	if err == nil {
+		a.audit(c, u, "trash_emptied", "")
+	}
+	return nil, err
 }
 
 // ---- file contents ----
@@ -366,7 +374,7 @@ func (a *API) serve(c *gin.Context, n *model.Node) error {
 }
 
 func (a *API) serveThumb(c *gin.Context, n *model.Node) error {
-	p, err := a.drive.Thumb(n)
+	p, err := a.drive.Thumb(c.Request.Context(), n)
 	if err != nil {
 		return err
 	}
@@ -453,7 +461,7 @@ func (a *API) uploadChunk(c *gin.Context, u *model.User) (any, error) {
 	if err != nil || off < 0 {
 		return nil, apierr.BadRequest
 	}
-	up, n, err := a.drive.WriteChunk(u, c.Param("id"), off, c.Request.Body)
+	up, n, err := a.drive.WriteChunk(u, c.Param("id"), off, stallReader{c.Request.Body, http.NewResponseController(c.Writer)})
 	return a.uploadDTO(u, up, n, err)
 }
 

@@ -36,5 +36,8 @@
   "link_password_required": "此链接需要密码。",
   "link_password_wrong": "密码错误。",
   "no_thumbnail": "此文件没有缩略图。",
-  "setting_invalid": "请检查 {field} 的值。"
+  "setting_invalid": "请检查 {field} 的值。",
+  "password_via_settings": "请在个人设置中更改自己的密码。",
+  "too_many_items": "每个账户最多存放 {max, plural, other {# 个项目}}，包括回收站。",
+  "copy_too_large": "一次最多复制 {max, plural, other {# 个项目}}。"
 }

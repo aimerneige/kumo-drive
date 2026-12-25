@@ -27,6 +27,10 @@ const (
 	maxDepth  = 40 // keeps Path inside its indexed column
 	batchSize = 200
 	liveOnly  = "trashed_by = ''"
+	// One copy is one transaction held in memory while all other changes wait.
+	maxCopy = 20_000
+	// Failed sign-ins are written by strangers, so they must not pile up forever.
+	failedLoginDays = 90
 )
 
 type Perm int
@@ -48,8 +52,11 @@ type Service struct {
 	// is a single process, so this is enough to rule out move cycles and a blob
 	// being freed while a copy of it is made.
 	mu      sync.Mutex
-	uploads sync.Map // upload ID -> *sync.Mutex
-	thumbs  chan struct{}
+	uploads sync.Map // upload ID -> *uploadState
+	// MaxNodes limits files and folders per owner, trash included; 0 is no
+	// limit. Folders and empty files take no quota but do cost memory and time.
+	MaxNodes int64
+	thumbs   chan struct{}
 }
 
 func New(db *gorm.DB, st *model.SettingsStore, dataDir string) (*Service, error) {
@@ -58,7 +65,7 @@ func New(db *gorm.DB, st *model.SettingsStore, dataDir string) (*Service, error)
 			return nil, err
 		}
 	}
-	return &Service{DB: db, Settings: st, dir: dataDir, thumbs: make(chan struct{}, 2)}, nil
+	return &Service{DB: db, Settings: st, dir: dataDir, thumbs: make(chan struct{}, 1), MaxNodes: 200_000}, nil
 }
 
 func (s *Service) Dir() string { return s.dir }
@@ -254,6 +261,24 @@ func (s *Service) checkQuota(tx *gorm.DB, owner uint, extra int64, skipUpload st
 	return nil
 }
 
+// checkNodes fails if owner cannot take `extra` more files or folders.
+func (s *Service) checkNodes(tx *gorm.DB, owner uint, extra int64) error {
+	if s.MaxNodes == 0 {
+		return nil
+	}
+	var nodes, pending int64
+	if err := tx.Model(&model.Node{}).Where("owner_id = ?", owner).Count(&nodes).Error; err != nil {
+		return err
+	}
+	if err := tx.Model(&model.Upload{}).Where("owner_id = ?", owner).Count(&pending).Error; err != nil {
+		return err
+	}
+	if nodes+pending+extra > s.MaxNodes {
+		return apierr.TooManyItems.With(apierr.Params{"max": s.MaxNodes})
+	}
+	return nil
+}
+
 // QuotaOf returns the effective quota in bytes, 0 meaning unlimited.
 func (s *Service) QuotaOf(u *model.User) int64 {
 	if u.QuotaBytes != nil {
@@ -312,6 +337,9 @@ func (s *Service) CreateFolder(u *model.User, parentID, name string, reuse bool)
 			}
 			return apierr.NameConflict.With(apierr.Params{"name": name})
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
+		if err := s.checkNodes(tx, p.OwnerID, 1); err != nil {
 			return err
 		}
 		out = s.newNode(p.OwnerID, u.ID, p, name)
@@ -422,6 +450,7 @@ func subtree(tx *gorm.DB, n *model.Node) ([]*model.Node, error) {
 
 // Copy duplicates nodes; file contents are shared, not rewritten.
 func (s *Service) Copy(u *model.User, ids []string, parentID string) error {
+	ids = slices.Compact(slices.Sorted(slices.Values(ids)))
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.DB.Transaction(func(tx *gorm.DB) error {
@@ -429,6 +458,7 @@ func (s *Service) Copy(u *model.User, ids []string, parentID string) error {
 		if err != nil {
 			return err
 		}
+		var copied int64
 		for _, id := range ids {
 			src, _, err := s.Get(tx, u, id, Read)
 			if err != nil {
@@ -439,6 +469,16 @@ func (s *Service) Copy(u *model.User, ids []string, parentID string) error {
 			}
 			if strings.HasPrefix(dst.Path, src.Path) {
 				return apierr.MoveIntoSelf
+			}
+			var count int64
+			if err := tx.Model(&model.Node{}).Where("path LIKE ? AND "+liveOnly, src.Path+"%").Count(&count).Error; err != nil {
+				return err
+			}
+			if copied += count; copied > maxCopy {
+				return apierr.CopyTooLarge.With(apierr.Params{"max": maxCopy})
+			}
+			if err := s.checkNodes(tx, dst.OwnerID, count); err != nil {
+				return err
 			}
 			all, err := subtree(tx, src)
 			if err != nil {
@@ -705,6 +745,9 @@ func (s *Service) Janitor() error {
 		s.dropUpload(&up)
 	}
 	if err := s.DB.Where("expires_at < ?", now()).Delete(&model.Session{}).Error; err != nil {
+		return err
+	}
+	if err := s.DB.Where("action = ? AND created_at < ?", "login_failed", now().AddDate(0, 0, -failedLoginDays)).Delete(&model.Audit{}).Error; err != nil {
 		return err
 	}
 	if days := s.Settings.Get().TrashRetentionDays; days > 0 {

@@ -14,7 +14,9 @@ export interface Site {
 }
 export interface Bootstrap { needs_setup: boolean; user: Me | null; site: Site }
 export interface PublicLink { id: string; token: string; has_password: boolean; expires_at: string | null; visits: number; created_at: string }
-export interface Sharing { owner: Person; shares: { user: Person; role: Role; can_write: boolean; inherited: boolean }[]; links: PublicLink[] }
+export interface Sharing { owner: Person; shares: { user: Person; role: Role; can_write: boolean; inherited: boolean }[]; links: PublicLink[]; below: SharedBelow[] }
+/** A share or a public link set on something inside the folder. */
+export interface SharedBelow { node_id: string; node_name: string; user?: Person; link_id?: string }
 export interface Settings {
   site_name: Record<string, string>; announcement: Record<string, string>; default_locale: string; seed_color: string
   allow_registration: boolean; registration_role: Role; allow_public_links: boolean; default_quota: number

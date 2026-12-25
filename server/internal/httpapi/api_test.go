@@ -358,12 +358,25 @@ func TestRolesAndSharing(t *testing.T) {
 	e.eq(o.names("/api/list/trash"), "")
 	o.call("POST", "/api/batch/purge", obj{"ids": []string{g["id"].(string)}}, "not_found")
 
-	// an editor's link dies with their access
-	tok := o.call("POST", "/api/nodes/"+f+"/links", obj{}, "")["token"].(string)
-	anon := e.client()
-	anon.call("GET", "/api/public/"+tok, nil, "")
+	// only the owner decides who has access
+	o.call("GET", "/api/nodes/"+f+"/sharing", nil, "forbidden")
+	o.call("POST", "/api/nodes/"+f+"/links", obj{}, "forbidden")
+	o.call("PUT", fmt.Sprintf("/api/nodes/%s/shares/%d", f, oid), obj{"can_write": true}, "forbidden")
+	o.call("DELETE", fmt.Sprintf("/api/nodes/%s/shares/%d", in, vid), nil, "forbidden")
+	link := m.call("POST", "/api/nodes/"+f+"/links", obj{}, "")["id"].(string)
+	o.call("DELETE", "/api/links/"+link, nil, "forbidden")
+
+	// revoking also clears what lies below, including rows from before that rule
+	e.db.Create(&model.Share{NodeID: f, UserID: oid, CanWrite: true, CreatedBy: oid})
+	e.db.Create(&model.Share{NodeID: f, UserID: vid, CreatedBy: oid})
+	e.db.Create(&model.Link{ID: "old", Token: "old", NodeID: f, CreatedBy: oid})
+	e.client().call("GET", "/api/public/old", nil, "link_unavailable")
+	e.eq(len(m.call("GET", "/api/nodes/"+in+"/sharing", nil, "")["below"].([]any)), 4)
 	m.call("DELETE", fmt.Sprintf("/api/nodes/%s/shares/%d", in, oid), nil, "")
-	anon.call("GET", "/api/public/"+tok, nil, "link_unavailable")
+	below := m.call("GET", "/api/nodes/"+in+"/sharing", nil, "")["below"].([]any)
+	e.eq(len(below), 1) // the owner's own link stays
+	e.eq(below[0].(obj)["link_id"], link)
+	e.eq(v.names("/api/list/shared"), "in")
 	o.call("GET", "/api/nodes/"+f, nil, "not_found")
 
 	// leaving a share
@@ -545,6 +558,7 @@ func TestAccounts(t *testing.T) {
 	me := a.call("GET", "/api/bootstrap", nil, "")["user"].(obj)["id"]
 	a.call("PATCH", fmt.Sprint("/api/admin/users/", me), obj{"role": "member"}, "cannot_edit_self")
 	a.call("DELETE", fmt.Sprint("/api/admin/users/", me, "?files=delete"), nil, "cannot_edit_self")
+	a.call("PATCH", fmt.Sprint("/api/admin/users/", me), obj{"role": "admin", "password": "password9"}, "password_via_settings")
 
 	m2 := e.client()
 	m2.call("POST", "/api/auth/login", obj{"username": "mei", "password": "password1"}, "")

@@ -80,7 +80,12 @@
       "user_updated": "Edited user {target}",
       "user_deleted": "Deleted user {target}",
       "settings_updated": "Changed server settings",
-      "link_created": "Created a public link to {target}"
+      "link_created": "Created a public link to {target}",
+      "link_deleted": "Deleted a public link to {target}",
+      "share_set": "Shared something with {target}",
+      "share_removed": "Stopped sharing something with {target}",
+      "purged": "Permanently deleted items ({target})",
+      "trash_emptied": "Emptied the trash"
     }
   }
 }

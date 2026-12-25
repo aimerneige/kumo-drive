@@ -36,5 +36,8 @@
   "link_password_required": "This link needs a password.",
   "link_password_wrong": "Wrong password.",
   "no_thumbnail": "No thumbnail for this file.",
-  "setting_invalid": "Check the value for {field}."
+  "setting_invalid": "Check the value for {field}.",
+  "password_via_settings": "Change your own password in Settings.",
+  "too_many_items": "An account can hold at most {max, plural, one {# item} other {# items}}, including the trash.",
+  "copy_too_large": "At most {max, plural, one {# item} other {# items}} can be copied at once."
 }

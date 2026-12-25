@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -17,6 +18,7 @@ type Config struct {
 	TrustedProxies []string
 	AdminUser      string
 	AdminPassword  string
+	MaxItems       int64 // files and folders per user, 0 = unlimited
 }
 
 func Load() (Config, error) {
@@ -33,6 +35,11 @@ func Load() (Config, error) {
 			c.TrustedProxies = append(c.TrustedProxies, p)
 		}
 	}
+	n, err := strconv.ParseInt(env("KUMO_MAX_ITEMS_PER_USER", "200000"), 10, 64)
+	if err != nil || n < 0 {
+		return c, fmt.Errorf("KUMO_MAX_ITEMS_PER_USER: must be a number, 0 for no limit")
+	}
+	c.MaxItems = n
 	switch c.DBDriver {
 	case "sqlite":
 		if c.DBDSN == "" {

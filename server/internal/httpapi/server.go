@@ -39,13 +39,13 @@ type Options struct {
 type handler func(c *gin.Context, u *model.User) (any, error)
 
 func New(db *gorm.DB, d *drive.Service, st *model.SettingsStore, o Options) (http.Handler, error) {
-	a := &API{db: db, drive: d, settings: st, dbDriver: o.DBDriver, setupCode: o.SetupCode, logins: newLimiter(10, 15*time.Minute), linkKey: o.LinkKey}
+	a := &API{db: db, drive: d, settings: st, dbDriver: o.DBDriver, setupCode: o.SetupCode, logins: newLimiter(15*time.Minute, 100_000), linkKey: o.LinkKey}
 	r := gin.New()
 	r.HandleMethodNotAllowed = false
 	if err := r.SetTrustedProxies(o.TrustedProxies); err != nil {
 		return nil, err
 	}
-	r.Use(gin.Recovery(), headers, crossOrigin())
+	r.Use(gin.Recovery(), headers, bodyDeadline, crossOrigin())
 	api := r.Group("/api")
 
 	anyone := func(h handler) gin.HandlerFunc { return a.wrap(h, false, false) }
@@ -124,6 +124,30 @@ func headers(c *gin.Context) {
 	if strings.HasPrefix(c.Request.URL.Path, "/api/") {
 		h.Set("Cache-Control", "no-store")
 	}
+}
+
+var bodyTimeout = 30 * time.Second // shortened by tests
+
+// Uploads may take hours, but not without any data arriving.
+const uploadStall = 2 * time.Minute
+
+// bodyDeadline stops clients that send a request body very slowly from holding
+// connections open. uploadChunk replaces it with a limit on each read.
+func bodyDeadline(c *gin.Context) {
+	if c.Request.ContentLength != 0 {
+		http.NewResponseController(c.Writer).SetReadDeadline(time.Now().Add(bodyTimeout))
+	}
+}
+
+// stallReader renews the read deadline as long as data keeps arriving.
+type stallReader struct {
+	r  io.Reader
+	rc *http.ResponseController
+}
+
+func (s stallReader) Read(p []byte) (int, error) {
+	s.rc.SetReadDeadline(time.Now().Add(uploadStall))
+	return s.r.Read(p)
 }
 
 // crossOrigin rejects state-changing requests from other sites (CSRF).

@@ -23,6 +23,9 @@
   "expired": "期限切れ",
   "protected": "パスワード保護",
   "visits": "{count, plural, =0 {アクセスなし} other {アクセス # 回}}",
+  "below": "このフォルダ内の個別の共有",
+  "belowHint": "これらは個別に共有されています。",
+  "publicLink": "公開リンク",
   "public": {
     "by": "{name} さんが共有",
     "locked": "このリンクにはパスワードが必要です",

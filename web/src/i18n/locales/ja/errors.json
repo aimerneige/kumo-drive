@@ -36,5 +36,8 @@
   "link_password_required": "このリンクにはパスワードが必要です。",
   "link_password_wrong": "パスワードが違います。",
   "no_thumbnail": "このファイルのサムネイルはありません。",
-  "setting_invalid": "{field} の値を確認してください。"
+  "setting_invalid": "{field} の値を確認してください。",
+  "password_via_settings": "自分のパスワードは設定画面で変更してください。",
+  "too_many_items": "1 アカウントに保存できるのは、ゴミ箱を含めて {max, plural, other {# 件}}までです。",
+  "copy_too_large": "一度にコピーできるのは {max, plural, other {# 件}}までです。"
 }

@@ -98,7 +98,7 @@ const go = (f) => fs.readFileSync(path.join(root, '../server/internal', f), 'utf
 if (fs.existsSync(path.join(root, '../server'))) {
   for (const [, code] of go('apierr/apierr.go').matchAll(/def\(\d+, "(\w+)"\)/g))
     if (!keys.includes(`errors.${code}`)) problem(`server error code "${code}" has no message errors.${code}`)
-  for (const f of ['auth.go', 'admin.go', 'sharing.go'])
+  for (const f of ['auth.go', 'admin.go', 'nodes.go', 'sharing.go'])
     for (const [, code] of go(`httpapi/${f}`).matchAll(/a\.audit\(c, \S+, "(\w+)"/g))
       if (!keys.includes(`admin.audit.action.${code}`)) problem(`audit action "${code}" has no message admin.audit.action.${code}`)
 }

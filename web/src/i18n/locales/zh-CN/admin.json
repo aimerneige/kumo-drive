@@ -80,7 +80,12 @@
       "user_updated": "编辑用户 {target}",
       "user_deleted": "删除用户 {target}",
       "settings_updated": "更改服务器设置",
-      "link_created": "为“{target}”创建公开链接"
+      "link_created": "为“{target}”创建公开链接",
+      "link_deleted": "删除“{target}”的公开链接",
+      "share_set": "与 {target} 共享了项目",
+      "share_removed": "取消了与 {target} 的共享",
+      "purged": "永久删除项目（{target}）",
+      "trash_emptied": "清空回收站"
     }
   }
 }

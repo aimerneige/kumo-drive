@@ -3,6 +3,7 @@ package drive
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/binary"
 	"image"
 	"image/color"
@@ -71,9 +72,81 @@ func (s *Service) WriteZip(w io.Writer, nodes []*model.Node) error {
 }
 
 const (
-	thumbEdge      = 512
-	thumbMaxPixels = 50_000_000 // ~200 MB decoded; larger images get an icon
+	thumbEdge = 512
+	// Limits on one decode, and only one runs at a time. Beyond them the image
+	// gets an icon.
+	thumbMaxPixels = 50_000_000
+	thumbMaxBytes  = 256 << 20
 )
+
+// ThumbAffordable reports whether f is an image that fits the limits.
+func ThumbAffordable(f io.ReadSeeker) bool {
+	cfg, format, err := image.DecodeConfig(f)
+	px := cfg.Width * cfg.Height
+	return err == nil && px <= thumbMaxPixels && px*decodeCost(f, format, cfg.ColorModel) <= thumbMaxBytes
+}
+
+// decodeCost estimates the bytes image.Decode allocates per pixel. A small file
+// can be very expensive: progressive JPEGs keep every coefficient in memory.
+func decodeCost(f io.ReadSeeker, format string, m color.Model) int {
+	switch format {
+	case "gif":
+		return 2
+	case "webp":
+		return 8
+	case "png":
+		n := 4
+		switch m {
+		case color.RGBA64Model, color.NRGBA64Model:
+			n = 8
+		}
+		h := make([]byte, 29) // the last byte of IHDR is the interlace method
+		f.Seek(0, io.SeekStart)
+		if _, err := io.ReadFull(f, h); err != nil || h[28] != 0 {
+			n *= 2
+		}
+		return n
+	}
+	planes, n := 3, 3
+	switch m {
+	case color.RGBAModel: // decoded as planes, then converted
+		n = 7
+	case color.CMYKModel:
+		planes, n = 4, 8
+	}
+	if !baselineJPEG(f) {
+		n += planes * 4 // 32-bit coefficients
+	}
+	return n
+}
+
+// baselineJPEG walks the segments up to the frame header. Anything unusual
+// counts as not baseline.
+func baselineJPEG(f io.ReadSeeker) bool {
+	if _, err := f.Seek(2, io.SeekStart); err != nil {
+		return false
+	}
+	for range 1000 {
+		var h [4]byte
+		if _, err := io.ReadFull(f, h[:]); err != nil || h[0] != 0xFF {
+			return false
+		}
+		switch m := h[1]; {
+		case m == 0xC0 || m == 0xC1:
+			return true
+		case m != 0xC4 && m <= 0xDA || m == 0xFF:
+			return false
+		}
+		n := int64(binary.BigEndian.Uint16(h[2:]))
+		if n < 2 {
+			return false
+		}
+		if _, err := f.Seek(n-2, io.SeekCurrent); err != nil {
+			return false
+		}
+	}
+	return false
+}
 
 func HasThumb(mime string) bool {
 	return mime == "image/jpeg" || mime == "image/png" || mime == "image/gif" || mime == "image/webp"
@@ -82,7 +155,7 @@ func HasThumb(mime string) bool {
 func (s *Service) thumbPath(blob string) string { return filepath.Join(s.dir, "thumbs", blob+".jpg") }
 
 // Thumb returns the path of a cached JPEG preview, creating it if needed.
-func (s *Service) Thumb(n *model.Node) (string, error) {
+func (s *Service) Thumb(ctx context.Context, n *model.Node) (string, error) {
 	if n.IsDir || !HasThumb(n.Mime) {
 		return "", apierr.NoThumbnail
 	}
@@ -90,7 +163,11 @@ func (s *Service) Thumb(n *model.Node) (string, error) {
 	if _, err := os.Stat(dst); err == nil {
 		return dst, nil
 	}
-	s.thumbs <- struct{}{} // bounds memory: at most two decodes at a time
+	select {
+	case s.thumbs <- struct{}{}: // bounds memory: one decode at a time
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
 	defer func() { <-s.thumbs }()
 	if _, err := os.Stat(dst); err == nil {
 		return dst, nil
@@ -100,8 +177,7 @@ func (s *Service) Thumb(n *model.Node) (string, error) {
 		return "", err
 	}
 	defer f.Close()
-	cfg, _, err := image.DecodeConfig(f)
-	if err != nil || cfg.Width*cfg.Height > thumbMaxPixels {
+	if !ThumbAffordable(f) {
 		return "", apierr.NoThumbnail
 	}
 	f.Seek(0, io.SeekStart)

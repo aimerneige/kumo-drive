@@ -135,7 +135,7 @@ function UserDialog({ user, onClose }: { user: AdminUser | 'new' | null; onClose
       <div className="stack">
         {isNew && <TextField label={t('auth.username')} value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} error={on.user ? err : undefined} hint={t('auth.usernameHint')} autoComplete="off" autoCapitalize="none" data-autofocus />}
         <TextField label={t('auth.displayName')} value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} autoComplete="off" />
-        <PasswordField label={isNew ? t('auth.password') : t('admin.users.newPassword')} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={on.pw ? err : undefined} hint={t('auth.passwordHint')} autoComplete="new-password" />
+        {!self && <PasswordField label={isNew ? t('auth.password') : t('admin.users.newPassword')} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={on.pw ? err : undefined} hint={t('auth.passwordHint')} autoComplete="new-password" />}
         <div className="role-cards" role="radiogroup" aria-label={t('admin.users.role')}>
           {(['admin', 'member', 'viewer'] as const).map((r) => (
             <button key={r} type="button" role="radio" aria-checked={f.role === r} disabled={self} className="role-card state" onPointerDown={ripple} onClick={() => setF({ ...f, role: r })}>

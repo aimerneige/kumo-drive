@@ -57,6 +57,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	svc.MaxNodes = cfg.MaxItems
 	key, err := secretKey(filepath.Join(cfg.DataDir, "secret.key"))
 	if err != nil {
 		return err

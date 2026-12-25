@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { create } from 'zustand'
 import { useI18n } from '../i18n'
-import { api, type Node, type Person, type PublicLink, type Sharing } from '../lib/api'
+import { api, type Node, type Person, type PublicLink, type SharedBelow, type Sharing } from '../lib/api'
 import { refreshFiles, useAct, useBoot, useListing, useMe } from '../lib/session'
 import { notify } from '../lib/store'
 import { useUploads } from '../lib/uploads'
@@ -196,8 +196,9 @@ function ShareBody({ node }: { node: Node }) {
     api<PublicLink>('POST', `${base}/links`, { password: f.password, expires_at: f.days ? new Date(Date.now() + Number(f.days) * 864e5).toISOString() : null }),
     { refresh, done: (l) => { setForm(null); void copyText(sharePath(l)) } })
   const unlink = useAct((id: string) => api('DELETE', `/links/${id}`), { refresh })
+  const dropBelow = useAct((b: SharedBelow) => api('DELETE', b.user ? `/nodes/${b.node_id}/shares/${b.user.id}` : `/links/${b.link_id}`), { refresh })
   if (!q.data) return <Loading size={40} />
-  const { owner, shares, links } = q.data
+  const { owner, shares, links, below } = q.data
   return (
     <div className="share">
       <PeopleSearch exclude={new Set([owner.id, ...shares.filter((s) => !s.inherited).map((s) => s.user.id)])} onPick={(p) => set.mutate({ id: p.id, can_write: false })} />
@@ -241,6 +242,17 @@ function ShareBody({ node }: { node: Node }) {
           <Button variant="tonal" icon="link" busy={link.isPending} onClick={() => link.mutate(form)}>{t('share.createLink')}</Button>
         </motion.div>
       ) : <Button variant="tonal" icon="link" onClick={() => setForm({ password: '', days: '' })}>{t('share.createLink')}</Button>)}
+      {below.length > 0 && <>
+        <h3>{t('share.below')}</h3>
+        <p className="muted small">{t('share.belowHint')}</p>
+        {below.map((b) => (
+          <div key={b.node_id + (b.link_id ?? b.user?.id)} className="link-row">
+            <Icon name={b.user ? 'group-fill' : 'link'} />
+            <div><b translate="no">{b.node_name}</b><small className="muted">{b.user ? <span translate="no">{b.user.display_name}</span> : t('share.publicLink')}</small></div>
+            <IconButton icon="delete" size="small" label={b.user ? t('share.remove') : t('share.deleteLink')} onClick={() => dropBelow.mutate(b)} />
+          </div>
+        ))}
+      </>}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"net/netip"
 	"regexp"
 	"strings"
 	"sync"
@@ -23,6 +24,11 @@ import (
 const (
 	sessionCookie = "kumo_session"
 	minPassword   = 8
+
+	// Failed sign-ins allowed per window: for one account from one address, and
+	// for one address over all accounts.
+	maxFailures   = 10
+	maxFailuresIP = 100
 )
 
 var usernameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{1,31}$`)
@@ -161,14 +167,14 @@ func (a *API) setup(c *gin.Context, _ *model.User) (any, error) {
 	if !need {
 		return nil, apierr.AlreadySetup
 	}
-	key := "setup|" + c.ClientIP()
-	if err := a.logins.check(key); err != nil {
+	key := "setup|" + clientNet(c)
+	if err := a.logins.take(key, maxFailures); err != nil {
 		return nil, err
 	}
 	if subtle.ConstantTimeCompare([]byte(strings.TrimSpace(in.Code)), []byte(a.setupCode)) != 1 {
-		a.logins.fail(key)
 		return nil, apierr.SetupCodeInvalid
 	}
+	a.logins.reset(key)
 	u := &model.User{Username: in.Username, Role: model.RoleAdmin}
 	if model.ValidLocale(in.Locale) {
 		u.Locale = in.Locale
@@ -189,8 +195,20 @@ func (a *API) login(c *gin.Context, _ *model.User) (any, error) {
 		return nil, err
 	}
 	name := strings.ToLower(strings.TrimSpace(in.Username))
-	key := c.ClientIP() + "|" + name
-	if err := a.logins.check(key); err != nil {
+	ip := clientNet(c)
+	ipKey, key := "login|"+ip, "login|"+ip+"|"+name
+	if err := a.logins.take(ipKey, maxFailuresIP); err != nil {
+		return nil, err
+	}
+	// Only names that can exist go further. That bounds what the limiter stores,
+	// and stops spellings MySQL treats as equal ("róot") from each getting their
+	// own allowance.
+	if !usernameRe.MatchString(name) {
+		a.audit(c, nil, "login_failed", name)
+		return nil, apierr.InvalidCredentials
+	}
+	if err := a.logins.take(key, maxFailures); err != nil {
+		a.logins.giveBack(ipKey) // a locked account must not lock the address too
 		return nil, err
 	}
 	var u model.User
@@ -203,14 +221,14 @@ func (a *API) login(c *gin.Context, _ *model.User) (any, error) {
 		hash = dummyHash
 	}
 	if bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || err != nil {
-		a.logins.fail(key)
 		a.audit(c, nil, "login_failed", name)
 		return nil, apierr.InvalidCredentials
 	}
+	a.logins.reset(key)
+	a.logins.giveBack(ipKey)
 	if u.Disabled {
 		return nil, apierr.AccountDisabled
 	}
-	a.logins.reset(key)
 	a.audit(c, &u, "login", u.Username)
 	return a.meDTO(&u), a.startSession(c, &u)
 }
@@ -231,8 +249,9 @@ func (a *API) register(c *gin.Context, _ *model.User) (any, error) {
 	if err := bind(c, &in); err != nil {
 		return nil, err
 	}
-	key := "register|" + c.ClientIP()
-	if err := a.logins.check(key); err != nil {
+	// Successes count too: this caps bulk sign-ups per address.
+	key := "register|" + clientNet(c)
+	if err := a.logins.take(key, maxFailures); err != nil {
 		return nil, err
 	}
 	u := &model.User{Username: in.Username, DisplayName: in.DisplayName, Role: s.RegistrationRole}
@@ -240,9 +259,11 @@ func (a *API) register(c *gin.Context, _ *model.User) (any, error) {
 		u.Locale = in.Locale
 	}
 	if err := NewUser(a.db, u, in.Password); err != nil {
+		if !errors.Is(err, apierr.UsernameTaken) { // that one reveals who has an account
+			a.logins.giveBack(key)
+		}
 		return nil, err
 	}
-	a.logins.fail(key) // counts successes: caps bulk sign-ups per address
 	a.audit(c, u, "register", u.Username)
 	return a.meDTO(u), a.startSession(c, u)
 }
@@ -285,13 +306,13 @@ func (a *API) changePassword(c *gin.Context, u *model.User) (any, error) {
 		return nil, err
 	}
 	key := "password|" + u.Username
-	if err := a.logins.check(key); err != nil {
+	if err := a.logins.take(key, maxFailures); err != nil {
 		return nil, err
 	}
 	if bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(in.Current)) != nil {
-		a.logins.fail(key)
 		return nil, apierr.PasswordWrong
 	}
+	a.logins.reset(key)
 	h, err := HashPassword(in.Password)
 	if err != nil {
 		return nil, err
@@ -319,11 +340,28 @@ func (a *API) deleteSession(c *gin.Context, u *model.User) (any, error) {
 	return nil, a.db.Delete(&model.Session{}, "id = ? AND user_id = ?", c.Param("id"), u.ID).Error
 }
 
-// limiter blocks a key after max failures until the window has passed.
+// clientNet identifies a visitor for rate limiting. One IPv6 customer controls
+// at least a /64, so single addresses would be free to rotate through.
+func clientNet(c *gin.Context) string {
+	ip, err := netip.ParseAddr(c.ClientIP())
+	if err != nil {
+		return c.ClientIP()
+	}
+	if ip = ip.Unmap(); ip.Is6() {
+		p, _ := ip.WithZone("").Prefix(64)
+		return p.String()
+	}
+	return ip.String()
+}
+
+// limiter allows a number of attempts per key until the window has passed.
+// Callers take an attempt before checking a password and return it on success;
+// counting afterwards would let parallel requests all slip through.
 type limiter struct {
 	mu     sync.Mutex
-	max    int
 	window time.Duration
+	cap    int // most keys kept, so strangers cannot fill the memory
+	swept  time.Time
 	m      map[string]*attempts
 }
 
@@ -332,26 +370,16 @@ type attempts struct {
 	until time.Time
 }
 
-func newLimiter(max int, window time.Duration) *limiter {
-	return &limiter{max: max, window: window, m: map[string]*attempts{}}
+func newLimiter(window time.Duration, cap int) *limiter {
+	return &limiter{window: window, cap: cap, swept: time.Now(), m: map[string]*attempts{}}
 }
 
-func (l *limiter) check(key string) error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if a := l.m[key]; a != nil && a.n >= l.max {
-		if d := time.Until(a.until); d > 0 {
-			return apierr.TooManyAttempts.With(apierr.Params{"minutes": int(d/time.Minute) + 1})
-		}
-	}
-	return nil
-}
-
-func (l *limiter) fail(key string) {
+func (l *limiter) take(key string, max int) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
-	if len(l.m) > 10_000 {
+	if now.Sub(l.swept) > l.window {
+		l.swept = now
 		for k, a := range l.m {
 			if now.After(a.until) {
 				delete(l.m, k)
@@ -360,11 +388,29 @@ func (l *limiter) fail(key string) {
 	}
 	a := l.m[key]
 	if a == nil || now.After(a.until) {
+		if a == nil && len(l.m) >= l.cap {
+			for k := range l.m { // drop any one entry
+				delete(l.m, k)
+				break
+			}
+		}
 		a = &attempts{}
 		l.m[key] = a
 	}
+	if a.n >= max {
+		return apierr.TooManyAttempts.With(apierr.Params{"minutes": int(a.until.Sub(now)/time.Minute) + 1})
+	}
 	a.n++
 	a.until = now.Add(l.window)
+	return nil
+}
+
+func (l *limiter) giveBack(key string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if a := l.m[key]; a != nil && a.n > 0 {
+		a.n--
+	}
 }
 
 func (l *limiter) reset(key string) {

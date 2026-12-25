@@ -39,7 +39,7 @@ func linkDTO(l *model.Link) gin.H {
 }
 
 func (a *API) sharing(c *gin.Context, u *model.User) (any, error) {
-	n, _, err := a.drive.Get(a.db, u, c.Param("id"), drive.Write)
+	n, _, err := a.drive.Get(a.db, u, c.Param("id"), drive.Own)
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,14 @@ func (a *API) sharing(c *gin.Context, u *model.User) (any, error) {
 	if err := a.db.Where("node_id IN ?", n.Ancestors()).Order("created_at").Find(&shares).Error; err != nil {
 		return nil, err
 	}
+	inner, innerLinks, err := a.drive.SharedBelow(n)
+	if err != nil {
+		return nil, err
+	}
 	ids := []uint{n.OwnerID}
+	for _, s := range inner {
+		ids = append(ids, s.UserID)
+	}
 	for _, s := range shares {
 		ids = append(ids, s.UserID)
 	}
@@ -81,7 +88,18 @@ func (a *API) sharing(c *gin.Context, u *model.User) (any, error) {
 	for i := range ls {
 		links = append(links, linkDTO(&ls[i]))
 	}
-	return gin.H{"owner": person{o.ID, o.Username, o.DisplayName}, "shares": list, "links": links}, nil
+	// Shares and links set on something further down, which would otherwise go
+	// unnoticed when access to this folder is reviewed.
+	below := []gin.H{}
+	for _, s := range inner {
+		if p, ok := who[s.UserID]; ok {
+			below = append(below, gin.H{"node_id": s.NodeID, "node_name": s.NodeName, "user": person{p.ID, p.Username, p.DisplayName}})
+		}
+	}
+	for _, l := range innerLinks {
+		below = append(below, gin.H{"node_id": l.NodeID, "node_name": l.NodeName, "link_id": l.ID})
+	}
+	return gin.H{"owner": person{o.ID, o.Username, o.DisplayName}, "shares": list, "links": links, "below": below}, nil
 }
 
 func userParam(c *gin.Context, key string) (uint, error) {
@@ -103,7 +121,11 @@ func (a *API) setShare(c *gin.Context, u *model.User) (any, error) {
 	if err := bind(c, &in); err != nil {
 		return nil, err
 	}
-	return nil, a.drive.SetShare(u, c.Param("id"), id, in.CanWrite)
+	if err := a.drive.SetShare(u, c.Param("id"), id, in.CanWrite); err != nil {
+		return nil, err
+	}
+	a.audit(c, u, "share_set", a.username(id))
+	return nil, nil
 }
 
 func (a *API) removeShare(c *gin.Context, u *model.User) (any, error) {
@@ -111,7 +133,17 @@ func (a *API) removeShare(c *gin.Context, u *model.User) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return nil, a.drive.RemoveShare(u, c.Param("id"), id)
+	if err := a.drive.RemoveShare(u, c.Param("id"), id); err != nil {
+		return nil, err
+	}
+	a.audit(c, u, "share_removed", a.username(id))
+	return nil, nil
+}
+
+func (a *API) username(id uint) string {
+	var u model.User
+	a.db.Take(&u, id)
+	return u.Username
 }
 
 func (a *API) createLink(c *gin.Context, u *model.User) (any, error) {
@@ -137,7 +169,12 @@ func (a *API) createLink(c *gin.Context, u *model.User) (any, error) {
 }
 
 func (a *API) deleteLink(c *gin.Context, u *model.User) (any, error) {
-	return nil, a.drive.DeleteLink(u, c.Param("id"))
+	n, err := a.drive.DeleteLink(u, c.Param("id"))
+	if err != nil {
+		return nil, err
+	}
+	a.audit(c, u, "link_deleted", n.Name)
+	return nil, nil
 }
 
 // ---- visitors ----
@@ -200,13 +237,15 @@ func (a *API) publicUnlock(c *gin.Context, _ *model.User) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	key := "link|" + c.ClientIP() + "|" + l.ID
-	if err := a.logins.check(key); err != nil {
-		return nil, err
-	}
-	if l.PasswordHash != "" && bcrypt.CompareHashAndPassword([]byte(l.PasswordHash), []byte(in.Password)) != nil {
-		a.logins.fail(key)
-		return nil, apierr.LinkPasswordWrong
+	if l.PasswordHash != "" {
+		key := "link|" + clientNet(c) + "|" + l.ID
+		if err := a.logins.take(key, maxFailures); err != nil {
+			return nil, err
+		}
+		if bcrypt.CompareHashAndPassword([]byte(l.PasswordHash), []byte(in.Password)) != nil {
+			return nil, apierr.LinkPasswordWrong
+		}
+		a.logins.reset(key)
 	}
 	setCookie(c, "kumo_link", a.linkProof(l), "/api/public/"+l.Token, 86400)
 	return nil, nil

@@ -14,6 +14,10 @@ export interface MessageParams {
   'admin.audit.action.user_updated': { target: string | number }
   'admin.audit.action.user_deleted': { target: string | number }
   'admin.audit.action.link_created': { target: string | number }
+  'admin.audit.action.link_deleted': { target: string | number }
+  'admin.audit.action.share_set': { target: string | number }
+  'admin.audit.action.share_removed': { target: string | number }
+  'admin.audit.action.purged': { target: string | number }
   'auth.signInHint': { site: string | number }
   'auth.toRegister': { a: Tag }
   'auth.toSignIn': { a: Tag }
@@ -26,6 +30,8 @@ export interface MessageParams {
   'errors.file_too_large': { max: string | number }
   'errors.offset_mismatch': { received: string | number }
   'errors.setting_invalid': { field: string | number }
+  'errors.too_many_items': { max: number }
+  'errors.copy_too_large': { max: number }
   'files.selected': { count: number }
   'files.select': { name: string | number }
   'files.moved': { count: number; folder: string | number }
@@ -129,6 +135,11 @@ export type MessageKey =
   | 'admin.audit.action.user_deleted'
   | 'admin.audit.action.settings_updated'
   | 'admin.audit.action.link_created'
+  | 'admin.audit.action.link_deleted'
+  | 'admin.audit.action.share_set'
+  | 'admin.audit.action.share_removed'
+  | 'admin.audit.action.purged'
+  | 'admin.audit.action.trash_emptied'
   | 'auth.username'
   | 'auth.password'
   | 'auth.displayName'
@@ -206,6 +217,9 @@ export type MessageKey =
   | 'errors.link_password_wrong'
   | 'errors.no_thumbnail'
   | 'errors.setting_invalid'
+  | 'errors.password_via_settings'
+  | 'errors.too_many_items'
+  | 'errors.copy_too_large'
   | 'files.name'
   | 'files.owner'
   | 'files.modified'
@@ -339,6 +353,9 @@ export type MessageKey =
   | 'share.expired'
   | 'share.protected'
   | 'share.visits'
+  | 'share.below'
+  | 'share.belowHint'
+  | 'share.publicLink'
   | 'share.public.by'
   | 'share.public.locked'
   | 'share.public.password'

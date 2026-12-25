@@ -83,6 +83,11 @@ func (a *API) adminUpdateUser(c *gin.Context, me *model.User) (any, error) {
 	if u.ID == me.ID && (in.Role != model.RoleAdmin || in.Disabled) {
 		return nil, apierr.CannotEditSelf
 	}
+	// Own password: only via /me/password, which asks for the current one, so a
+	// borrowed session cannot be turned into a permanent takeover.
+	if u.ID == me.ID && in.Password != "" {
+		return nil, apierr.PasswordViaSettings
+	}
 	u.DisplayName, u.Role, u.QuotaBytes, u.Disabled = cleanDisplay(in.DisplayName, u.Username), in.Role, in.QuotaBytes, in.Disabled
 	if in.Password != "" {
 		if u.PasswordHash, err = HashPassword(in.Password); err != nil {

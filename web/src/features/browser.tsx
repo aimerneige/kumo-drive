@@ -111,7 +111,7 @@ export function Browser({ view }: { view: View }) {
     const list: (MenuItem & { bar?: boolean } | false | null)[] = [
       one && { label: one.is_dir ? t('files.open') : t('files.preview'), icon: one.is_dir ? 'folder_open-fill' : 'visibility', onSelect: () => openNode(one) },
       { label: t('files.download'), icon: 'download', bar: true, onSelect: () => download(nodes) },
-      w && one && { label: t('files.share'), icon: 'person_add', bar: true, onSelect: () => open({ type: 'share', node: one }) },
+      one?.perm === 'own' && { label: t('files.share'), icon: 'person_add', bar: true, onSelect: () => open({ type: 'share', node: one }) },
       w && one && { label: t('files.rename'), icon: 'edit', divider: true, onSelect: () => open({ type: 'rename', node: one }) },
       rm && { label: t('files.move'), icon: 'drive_file_move', bar: true, onSelect: () => open({ type: 'move', nodes }) },
       canWrite(me) && { label: t('files.copyTo'), icon: 'content_copy', onSelect: () => open({ type: 'copy', nodes }) },

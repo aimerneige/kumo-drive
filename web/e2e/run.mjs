@@ -183,7 +183,8 @@ const tests = {
       const d = await call('POST', '/folders', { name: 'Handbook' })
       await call('POST', '/folders', { name: 'Private' })
       const up = await call('POST', '/uploads', { parent_id: d.id, name: 'guide.txt', size: 5 })
-      await fetch(`/api/uploads/${up.id}?offset=0`, { method: 'PATCH', headers: { 'Content-Type': 'application/octet-stream' }, body: 'guide' })
+      const done = await fetch(`/api/uploads/${up.id}?offset=0`, { method: 'PATCH', headers: { 'Content-Type': 'application/octet-stream' }, body: 'guide' })
+      await call('POST', `/nodes/${(await done.json()).node.id}/links`, {})
     })
     // administrator adds a viewer
     await page.goto(`${url}/admin/users`)
@@ -205,7 +206,12 @@ const tests = {
     await page.getByLabel('Password (optional)').fill('open sesame')
     await page.getByRole('button', { name: 'Create link' }).click()
     const link = await page.locator('.link-row code').textContent()
+    const inner = page.locator('.link-row', { hasText: 'guide.txt' }) // shared separately, listed here too
+    await inner.waitFor()
+    await inner.scrollIntoViewIfNeeded()
     await shot(page, 'share')
+    await inner.getByRole('button', { name: 'Delete link' }).click()
+    await inner.waitFor({ state: 'detached' })
 
     const vic = await open(url, { locale: 'zh-TW' }) // falls to Simplified, not English
     await signIn(vic, { username: 'vic', password: 'password1' })

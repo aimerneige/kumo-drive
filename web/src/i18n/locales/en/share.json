@@ -23,6 +23,9 @@
   "expired": "Expired",
   "protected": "Password protected",
   "visits": "{count, plural, =0 {No visits} one {# visit} other {# visits}}",
+  "below": "Shared inside this folder",
+  "belowHint": "These were shared separately.",
+  "publicLink": "Public link",
   "public": {
     "by": "Shared by {name}",
     "locked": "This link needs a password",

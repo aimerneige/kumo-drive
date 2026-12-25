@@ -23,6 +23,9 @@
   "expired": "已过期",
   "protected": "受密码保护",
   "visits": "{count, plural, =0 {无访问} other {# 次访问}}",
+  "below": "此文件夹内的单独共享",
+  "belowHint": "以下内容是单独共享的。",
+  "publicLink": "公开链接",
   "public": {
     "by": "由 {name} 共享",
     "locked": "此链接需要密码",
