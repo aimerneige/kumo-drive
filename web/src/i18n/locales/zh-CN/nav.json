@@ -1,0 +1,21 @@
+{
+  "menu": "主菜单",
+  "files": "我的文件",
+  "shared": "与我共享",
+  "recent": "最近",
+  "starred": "已加星标",
+  "trash": "回收站",
+  "admin": "管理控制台",
+  "settings": "设置",
+  "account": "账户",
+  "signOut": "退出登录",
+  "new": "新建",
+  "newFolder": "新建文件夹",
+  "uploadFiles": "上传文件",
+  "uploadFolder": "上传文件夹",
+  "storage": "已使用 {used}，共 {total}",
+  "storageUnlimited": "已使用 {used}",
+  "search": "搜索文件和文件夹",
+  "searchTitle": "“{query}”的搜索结果",
+  "searchAll": "搜索"
+}

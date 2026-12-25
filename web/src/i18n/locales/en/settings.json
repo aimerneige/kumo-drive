@@ -1,0 +1,14 @@
+{
+  "profile": "Profile",
+  "appearance": "Appearance",
+  "security": "Password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "changePassword": "Change password",
+  "passwordChanged": "Password changed. Other devices were signed out.",
+  "sessions": "Signed-in devices",
+  "thisDevice": "This device",
+  "revoke": "Sign out device",
+  "unknownDevice": "Unknown device",
+  "device": "{browser} on {os}"
+}

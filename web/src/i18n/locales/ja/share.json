@@ -1,0 +1,33 @@
+{
+  "title": "「{name}」を共有",
+  "addPeople": "名前またはユーザー名で追加",
+  "noPeople": "一致するユーザーはいません",
+  "peopleWithAccess": "アクセスできるユーザー",
+  "owner": "オーナー",
+  "canView": "閲覧可",
+  "canEdit": "編集可",
+  "remove": "アクセス権を削除",
+  "inherited": "親フォルダから継承",
+  "viewerOnly": "このアカウントは閲覧とダウンロードのみ可能です",
+  "links": "公開リンク",
+  "linksHint": "リンクを知っている人は、アカウントなしで閲覧とダウンロードができます。",
+  "linksOff": "公開リンクは管理者によって無効にされています。",
+  "createLink": "リンクを作成",
+  "copyLink": "リンクをコピー",
+  "deleteLink": "リンクを削除",
+  "password": "パスワード（任意）",
+  "expires": "有効期限",
+  "never": "なし",
+  "days": "{count, plural, other {# 日}}後",
+  "expiresOn": "{date} に期限切れ",
+  "expired": "期限切れ",
+  "protected": "パスワード保護",
+  "visits": "{count, plural, =0 {アクセスなし} other {アクセス # 回}}",
+  "public": {
+    "by": "{name} さんが共有",
+    "locked": "このリンクにはパスワードが必要です",
+    "password": "パスワード",
+    "unlock": "開く",
+    "downloadAll": "すべてダウンロード"
+  }
+}

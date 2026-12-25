@@ -1,0 +1,31 @@
+{
+  "cancel": "キャンセル",
+  "save": "保存",
+  "saved": "変更を保存しました",
+  "create": "作成",
+  "delete": "削除",
+  "close": "閉じる",
+  "done": "完了",
+  "back": "戻る",
+  "retry": "再試行",
+  "loading": "読み込み中",
+  "copied": "クリップボードにコピーしました",
+  "clear": "クリア",
+  "more": "その他の操作",
+  "unlimited": "無制限",
+  "showPassword": "パスワードを表示",
+  "hidePassword": "パスワードを隠す",
+  "language": "言語",
+  "languageAuto": "ブラウザに合わせる",
+  "theme": {
+    "label": "テーマ",
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "role": {
+    "admin": "管理者",
+    "member": "メンバー",
+    "viewer": "閲覧者"
+  }
+}

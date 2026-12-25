@@ -1,0 +1,21 @@
+{
+  "menu": "メインメニュー",
+  "files": "マイファイル",
+  "shared": "共有アイテム",
+  "recent": "最近使用",
+  "starred": "スター付き",
+  "trash": "ゴミ箱",
+  "admin": "管理コンソール",
+  "settings": "設定",
+  "account": "アカウント",
+  "signOut": "ログアウト",
+  "new": "新規",
+  "newFolder": "新しいフォルダ",
+  "uploadFiles": "ファイルをアップロード",
+  "uploadFolder": "フォルダをアップロード",
+  "storage": "{total} 中 {used} を使用",
+  "storageUnlimited": "{used} を使用",
+  "search": "ファイルとフォルダを検索",
+  "searchTitle": "「{query}」の検索結果",
+  "searchAll": "検索"
+}

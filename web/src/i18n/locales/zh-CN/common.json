@@ -1,0 +1,31 @@
+{
+  "cancel": "取消",
+  "save": "保存",
+  "saved": "更改已保存",
+  "create": "创建",
+  "delete": "删除",
+  "close": "关闭",
+  "done": "完成",
+  "back": "返回",
+  "retry": "重试",
+  "loading": "正在加载",
+  "copied": "已复制到剪贴板",
+  "clear": "清除",
+  "more": "更多操作",
+  "unlimited": "不限",
+  "showPassword": "显示密码",
+  "hidePassword": "隐藏密码",
+  "language": "语言",
+  "languageAuto": "跟随浏览器",
+  "theme": {
+    "label": "主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "role": {
+    "admin": "管理员",
+    "member": "读写用户",
+    "viewer": "只读用户"
+  }
+}

@@ -1,0 +1,149 @@
+/* ---- state layer and ripple ---- */
+.state { position: relative; }
+.state::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+@media (hover: hover) { .state:hover:not(:disabled)::before { opacity: 0.08; } }
+.state:focus-visible::before { opacity: 0.1; }
+.ink-wrap { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; transition: opacity 0.4s; }
+.ink-wrap.out { opacity: 0; }
+.ink { position: absolute; border-radius: 50%; background: radial-gradient(currentColor 60%, transparent 72%); opacity: 0.14; animation: ink 0.5s var(--ease) both; }
+@keyframes ink { from { transform: scale(0.1); } }
+
+/* ---- buttons: corners tighten while pressed (MD3 Expressive) ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 20px; border-radius: 20px; font-weight: 500; text-align: center; flex: none; max-width: 100%;
+  transition: border-radius 0.35s var(--springy), background 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.btn:has(> .icon, > .morph) { padding-inline-start: 16px; }
+.btn:active:not(:disabled) { border-radius: 10px; }
+.btn:disabled { opacity: 0.42; }
+.btn.big { min-height: 52px; border-radius: 26px; font-size: 16px; width: 100%; }
+.btn.big:active:not(:disabled) { border-radius: 14px; }
+.btn-text { color: var(--primary); padding-inline: 14px; }
+.btn-filled { background: var(--primary); color: var(--on-primary); }
+.btn-filled:hover:not(:disabled) { box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn-outlined { color: var(--on-surface-variant); box-shadow: inset 0 0 0 1px var(--outline-variant); }
+.btn-danger { background: var(--error); color: var(--on-error); }
+
+.icon-btn { width: 40px; height: 40px; border-radius: 20px; display: inline-grid; place-items: center; flex: none; color: var(--on-surface-variant); transition: border-radius 0.35s var(--springy), background 0.2s, color 0.2s, opacity 0.2s; }
+.icon-btn.small { width: 32px; height: 32px; }
+.icon-btn:active:not(:disabled) { border-radius: 10px; }
+.icon-btn .icon { transition: transform 0.35s var(--springy); }
+.icon-btn:active .icon { transform: scale(0.86); }
+.icon-btn:disabled { opacity: 0.35; }
+.icon-btn.selected { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+/* ---- shapes ---- */
+.morph { position: relative; display: inline-grid; place-items: center; flex: none; }
+.morph svg { width: 100%; height: 100%; overflow: visible; }
+.morph > *, .morph-content { grid-area: 1 / 1; }
+.morph-content { display: grid; place-items: center; position: relative; }
+.loading { display: grid; place-items: center; padding: 48px; color: var(--primary); animation: appear 0.3s 0.15s both; }
+@keyframes appear { from { opacity: 0; } }
+
+/* ---- checkbox and switch ---- */
+.checkbox { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--on-surface); }
+.checkbox .box { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--on-surface-variant); transition: 0.2s var(--ease); display: block; }
+.checkbox svg { display: block; fill: none; stroke: var(--on-primary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.checkbox path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s var(--ease), opacity 0.05s; }
+.checkbox:not([aria-checked='false']) .box { background: var(--primary); box-shadow: inset 0 0 0 9px var(--primary); }
+.checkbox:not([aria-checked='false']) path { stroke-dashoffset: 0; opacity: 1; }
+
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.switch-row label { flex: 1; cursor: pointer; }
+.switch-row small { display: block; color: var(--on-surface-variant); }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--surface-container-highest); box-shadow: inset 0 0 0 2px var(--outline); flex: none; position: relative; transition: background 0.2s, box-shadow 0.2s; }
+.switch .thumb { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); display: grid; place-items: center; transition: 0.35s var(--springy); color: transparent; }
+.switch .thumb .icon { transform: scale(0); transition: transform 0.2s; }
+.switch:active .thumb { scale: 1.25; }
+.switch[aria-checked='true'] { background: var(--primary); box-shadow: none; }
+.switch[aria-checked='true'] .thumb { inset-block-start: 4px; inset-inline-start: 24px; width: 24px; height: 24px; background: var(--on-primary); color: var(--primary); }
+.switch[aria-checked='true'] .thumb .icon { transform: none; }
+
+/* ---- segmented button ---- */
+.segmented { display: inline-flex; padding: 4px; gap: 2px; border-radius: 20px; background: var(--surface-container-high); flex-wrap: wrap; }
+.segmented button { min-height: 32px; min-width: 40px; padding: 4px 12px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--on-surface-variant); font-weight: 500; transition: color 0.2s; }
+.segmented button > :not(.seg-pill, .ink-wrap) { position: relative; }
+.segmented button[aria-checked='true'] { color: var(--on-secondary-container); }
+.seg-pill { position: absolute; inset: 0; border-radius: 16px; background: var(--secondary-container); }
+
+/* ---- fields ---- */
+.field { flex: 1; min-width: 0; width: 100%; }
+.field-box { position: relative; display: flex; align-items: center; min-height: 56px; padding-inline-end: 8px; }
+.field input, .field select { flex: 1; min-width: 0; width: 100%; height: 56px; padding: 0 16px; background: none; border: 0; outline: 0; font-size: 16px; }
+.field input::placeholder { opacity: 0; color: var(--on-surface-variant); transition: opacity 0.15s; }
+.field input:focus::placeholder { opacity: 0.6; }
+.field label { position: absolute; inset-inline-start: 16px; top: 50%; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: translateY(-50%); transform-origin: 0 50%; color: var(--on-surface-variant); font-size: 16px; pointer-events: none; transition: 0.18s var(--ease); }
+[dir='rtl'] .field label { transform-origin: 100% 50%; }
+.field fieldset { position: absolute; inset: -5px 0 0; margin: 0; padding: 0 12px; border: 1px solid var(--outline); border-radius: 14px; pointer-events: none; transition: border-color 0.2s, border-width 0.1s; min-width: 0; text-align: start; }
+.field legend { width: auto; max-width: 0; height: 10px; padding: 0; overflow: hidden; visibility: hidden; font-size: 12px; white-space: nowrap; transition: max-width 0.12s; }
+.field legend span { padding: 0 4px; }
+.field :is(input:focus, input:not(:placeholder-shown), select) ~ label { top: 0; font-size: 12px; }
+.field :is(input:focus, input:not(:placeholder-shown), select) ~ fieldset legend { max-width: 100%; }
+.field :is(input, select):focus ~ label { color: var(--primary); }
+.field :is(input, select):focus ~ fieldset { border: 2px solid var(--primary); }
+.field.has-error label { color: var(--error) !important; }
+.field.has-error fieldset { border-color: var(--error) !important; }
+.field-hint { padding: 4px 16px 0; font-size: 12px; color: var(--on-surface-variant); }
+.has-error .field-hint { color: var(--error); animation: hint 0.25s var(--ease); }
+@keyframes hint { from { opacity: 0; transform: translateY(-6px); } }
+.field input::-ms-reveal, .field input::-webkit-search-cancel-button { display: none; }
+.select select { appearance: none; padding-inline-end: 36px; cursor: pointer; text-overflow: ellipsis; }
+.select option { background: var(--surface-container-high); color: var(--on-surface); }
+.select .icon { position: absolute; inset-inline-end: 12px; pointer-events: none; color: var(--on-surface-variant); }
+.select label:empty ~ fieldset legend { max-width: 0; }
+
+/* ---- progress ---- */
+.wavy { display: flex; align-items: center; height: 12px; gap: 4px; }
+.wavy-active { height: 12px; overflow: hidden; min-width: 8px; transition: width 0.3s linear; }
+.wavy-active i { display: block; width: calc(100% + 40px); height: 100%; background: var(--primary); transform: scaleY(0.3); transition: transform 0.4s var(--ease);
+  -webkit-mask: url("/wave.svg") repeat-x 0 50% / 40px 12px; mask: url("/wave.svg") repeat-x 0 50% / 40px 12px; }
+.wavy.moving i { transform: none; animation: wave 1s linear infinite; }
+@keyframes wave { to { translate: -40px 0; } }
+.wavy-track { flex: 1; height: 4px; border-radius: 2px; background: var(--secondary-container); }
+.meter { height: 8px; border-radius: 4px; background: var(--surface-container-highest); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--primary); }
+.meter.high i { background: var(--error); }
+
+.avatar { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 600; flex: none; line-height: 1; }
+.avatar.c0 { background: var(--primary-container); color: var(--on-primary-container); }
+.avatar.c1 { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.avatar.c2 { background: var(--secondary-container); color: var(--on-secondary-container); }
+.avatar.c3 { background: var(--tertiary); color: var(--on-tertiary); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 32px; padding: 4px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--outline-variant); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--on-surface-variant); transition: background 0.2s, border-radius 0.35s var(--springy); }
+.chip:is([aria-pressed='true'], [aria-selected='true']) { background: var(--secondary-container); color: var(--on-secondary-container); box-shadow: none; border-radius: 16px; }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+/* ---- overlays ---- */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / 0.4); display: grid; place-items: center; padding: 16px; }
+.dialog { width: min(480px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 24px 0; border-radius: 28px; background: var(--surface-container-high); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); overflow: hidden; }
+.dialog.wide { width: min(600px, 100%); }
+.dialog h2 { font-size: 24px; font-weight: 400; padding: 0 24px; overflow-wrap: anywhere; flex: none; }
+.dialog h2.center { text-align: center; }
+.dialog-icon { display: grid; place-items: center; color: var(--secondary); }
+.dialog-body { padding: 8px 24px; margin-block: -8px; overflow: auto; overscroll-behavior: contain; }
+.dialog-body > p { color: var(--on-surface-variant); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 24px; flex: none; }
+.names { margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: var(--surface-container); }
+.names li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.9; }
+
+.menu-layer { position: fixed; inset: 0; z-index: 60; }
+.menu { position: absolute; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 6px; border-radius: 18px; background: var(--surface-container); box-shadow: 0 4px 20px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.04); }
+.menu hr { border: 0; height: 1px; margin: 6px 8px; background: var(--outline-variant); }
+.menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 12px; text-align: start; animation: rise 0.3s calc(var(--i) * 18ms) var(--ease) both; }
+.menu-item .icon { color: var(--on-surface-variant); }
+.menu-item .hidden { visibility: hidden; }
+.menu-item.danger, .menu-item.danger .icon { color: var(--error); }
+@keyframes rise { from { opacity: 0; transform: translateY(-8px); } }
+
+.sheet { overflow: hidden; flex: none; }
+.sheet-inner { width: var(--sheet); height: 100%; overflow: auto; padding: 8px 16px 16px; border-inline-start: 1px solid var(--outline-variant); }
+.sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.snackbars { position: fixed; z-index: 80; inset-inline-start: 24px; bottom: 24px; display: grid; pointer-events: none; }
+.snackbar { pointer-events: auto; display: flex; align-items: center; gap: 4px; min-height: 48px; max-width: min(560px, calc(100vw - 32px)); padding: 6px 6px 6px 18px; border-radius: 16px; background: var(--inverse-surface); color: var(--inverse-on-surface); box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+.snackbar > span { flex: 1; margin-inline-end: 12px; overflow-wrap: anywhere; }
+.snack-action { color: var(--inverse-primary); font-weight: 600; padding: 8px 12px; border-radius: 12px; white-space: nowrap; }
+.snack-close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+.snackbar button:hover { background: rgb(128 128 128 / 0.22); }
+.tooltip { position: fixed; z-index: 90; pointer-events: none; padding: 5px 10px; border-radius: 8px; max-width: 240px; font-size: 12px; background: var(--inverse-surface); color: var(--inverse-on-surface); }

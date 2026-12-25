@@ -1,0 +1,33 @@
+{
+  "title": "Share “{name}”",
+  "addPeople": "Add people by name or username",
+  "noPeople": "No matching users",
+  "peopleWithAccess": "People with access",
+  "owner": "Owner",
+  "canView": "Can view",
+  "canEdit": "Can edit",
+  "remove": "Remove access",
+  "inherited": "From a parent folder",
+  "viewerOnly": "This account can only view and download",
+  "links": "Public links",
+  "linksHint": "Anyone with a link can view and download, without an account.",
+  "linksOff": "An administrator has turned public links off.",
+  "createLink": "Create link",
+  "copyLink": "Copy link",
+  "deleteLink": "Delete link",
+  "password": "Password (optional)",
+  "expires": "Expires",
+  "never": "Never",
+  "days": "{count, plural, one {After # day} other {After # days}}",
+  "expiresOn": "Expires {date}",
+  "expired": "Expired",
+  "protected": "Password protected",
+  "visits": "{count, plural, =0 {No visits} one {# visit} other {# visits}}",
+  "public": {
+    "by": "Shared by {name}",
+    "locked": "This link needs a password",
+    "password": "Password",
+    "unlock": "Open",
+    "downloadAll": "Download all"
+  }
+}

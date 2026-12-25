@@ -1,0 +1,31 @@
+{
+  "cancel": "Cancel",
+  "save": "Save",
+  "saved": "Changes saved",
+  "create": "Create",
+  "delete": "Delete",
+  "close": "Close",
+  "done": "Done",
+  "back": "Back",
+  "retry": "Try again",
+  "loading": "Loading",
+  "copied": "Copied to clipboard",
+  "clear": "Clear",
+  "more": "More actions",
+  "unlimited": "Unlimited",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "language": "Language",
+  "languageAuto": "Match browser",
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "role": {
+    "admin": "Administrator",
+    "member": "Member",
+    "viewer": "Viewer"
+  }
+}

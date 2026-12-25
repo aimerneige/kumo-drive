@@ -1,0 +1,14 @@
+{
+  "profile": "个人资料",
+  "appearance": "外观",
+  "security": "密码",
+  "currentPassword": "当前密码",
+  "newPassword": "新密码",
+  "changePassword": "更改密码",
+  "passwordChanged": "密码已更改，其他设备已退出登录。",
+  "sessions": "已登录的设备",
+  "thisDevice": "当前设备",
+  "revoke": "退出该设备",
+  "unknownDevice": "未知设备",
+  "device": "{os} 上的 {browser}"
+}

@@ -1,0 +1,20 @@
+{
+  "uploading": "{count, plural, one {Uploading # file} other {Uploading # files}}",
+  "finished": "{count, plural, one {# upload complete} other {# uploads complete}}",
+  "failed": "{count, plural, one {# upload failed} other {# uploads failed}}",
+  "left": "{time} left",
+  "waiting": "Waiting",
+  "paused": "Paused",
+  "reconnecting": "Connection lost, reconnecting",
+  "pause": "Pause",
+  "resume": "Resume",
+  "cancel": "Cancel upload",
+  "expand": "Show uploads",
+  "collapse": "Hide uploads",
+  "conflictTitle": "{count, plural, one {# file already exists} other {# files already exist}}",
+  "conflictBody": "{folder} already has files with these names:",
+  "conflictMore": "{count, plural, one {and # more} other {and # more}}",
+  "keepBoth": "Keep both",
+  "replace": "Replace",
+  "skip": "Skip"
+}

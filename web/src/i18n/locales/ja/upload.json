@@ -1,0 +1,20 @@
+{
+  "uploading": "{count, plural, other {# 個のファイル}}をアップロード中",
+  "finished": "{count, plural, other {# 個のファイル}}をアップロードしました",
+  "failed": "{count, plural, other {# 個のファイル}}をアップロードできませんでした",
+  "left": "残り {time}",
+  "waiting": "待機中",
+  "paused": "一時停止中",
+  "reconnecting": "接続が切れました。再接続中",
+  "pause": "一時停止",
+  "resume": "再開",
+  "cancel": "アップロードをキャンセル",
+  "expand": "アップロードを表示",
+  "collapse": "アップロードを隠す",
+  "conflictTitle": "{count, plural, other {# 個のファイル}}がすでに存在します",
+  "conflictBody": "「{folder}」に同じ名前のファイルがあります。",
+  "conflictMore": "ほか {count, plural, other {# 個}}",
+  "keepBoth": "両方を残す",
+  "replace": "置き換える",
+  "skip": "スキップ"
+}

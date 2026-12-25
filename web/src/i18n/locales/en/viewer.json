@@ -1,0 +1,7 @@
+{
+  "previous": "Previous",
+  "next": "Next",
+  "noPreview": "No preview for this file type",
+  "failed": "This file couldn’t be displayed",
+  "truncated": "Only the first {size} are shown."
+}

@@ -1,0 +1,21 @@
+{
+  "menu": "Main menu",
+  "files": "My files",
+  "shared": "Shared with me",
+  "recent": "Recent",
+  "starred": "Starred",
+  "trash": "Trash",
+  "admin": "Admin console",
+  "settings": "Settings",
+  "account": "Account",
+  "signOut": "Sign out",
+  "new": "New",
+  "newFolder": "New folder",
+  "uploadFiles": "Upload files",
+  "uploadFolder": "Upload folder",
+  "storage": "{used} of {total} used",
+  "storageUnlimited": "{used} used",
+  "search": "Search files and folders",
+  "searchTitle": "Results for “{query}”",
+  "searchAll": "Search"
+}

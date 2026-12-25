@@ -1,0 +1,86 @@
+{
+  "tab": {
+    "overview": "概要",
+    "users": "ユーザー",
+    "settings": "サーバー設定",
+    "audit": "操作ログ"
+  },
+  "stats": {
+    "users": "ユーザー",
+    "files": "ファイル",
+    "folders": "フォルダ",
+    "used": "ユーザーの使用量",
+    "disk": "サーバーディスク",
+    "diskFree": "{total} 中 {free} が空き",
+    "database": "データベース",
+    "topUsers": "ユーザー別の使用量"
+  },
+  "users": {
+    "add": "ユーザーを追加",
+    "edit": "{name} を編集",
+    "role": "役割",
+    "roleHint": {
+      "admin": "ユーザーとサーバー設定を管理し、自分のファイルも持てます。",
+      "member": "ファイルのアップロード、整理、共有ができます。",
+      "viewer": "自分に共有されたファイルの閲覧とダウンロードのみできます。"
+    },
+    "quota": "容量の上限",
+    "quotaDefault": "サーバーの既定値（{size}）",
+    "quotaCustom": "カスタム",
+    "sizeGb": "サイズ（GB）",
+    "newPassword": "新しいパスワード（空欄なら変更なし）",
+    "disabled": "無効",
+    "disable": "アカウントを無効にする",
+    "lastLogin": "最終ログイン",
+    "never": "なし",
+    "you": "自分",
+    "deleteTitle": "{name} を削除しますか？",
+    "deleteBody": "アカウントと共有設定が削除されます。ファイルはどうしますか？",
+    "transfer": "自分に移す",
+    "transferHint": "ファイルはマイファイルの「{name}」フォルダに移り、相手のゴミ箱は空になります。",
+    "deleteFiles": "ファイルを完全に削除",
+    "deleteFilesHint": "この操作は元に戻せません。"
+  },
+  "settings": {
+    "general": "全般",
+    "siteName": "サイト名",
+    "announcement": "お知らせ",
+    "announcementHint": "ページ上部に全員へ表示されます。空欄なら表示しません。",
+    "perLanguage": "空欄の言語には既定の言語のテキストが使われます。",
+    "defaultLocale": "既定の言語",
+    "defaultLocaleHint": "訪問者のブラウザの言語に対応していない場合に使われます。",
+    "color": "テーマカラー",
+    "customColor": "カスタムカラー",
+    "access": "アクセス",
+    "registration": "誰でも登録できるようにする",
+    "registrationRole": "新しいアカウントの役割",
+    "links": "公開リンクを許可",
+    "linksHint": "オフにすると既存のリンクも使えなくなります。",
+    "sessionDays": "ログインの有効日数",
+    "storage": "ストレージ",
+    "defaultQuota": "ユーザーごとの既定の容量上限（GB）",
+    "maxUpload": "ファイルサイズの上限（GB）",
+    "zeroUnlimited": "0 は無制限",
+    "trashDays": "ゴミ箱の保存日数",
+    "zeroNever": "0 は削除しない"
+  },
+  "audit": {
+    "time": "日時",
+    "who": "ユーザー",
+    "what": "操作",
+    "address": "IP アドレス",
+    "more": "さらに読み込む",
+    "action": {
+      "setup": "サーバーを設定",
+      "login": "ログイン",
+      "login_failed": "{target} でのログインに失敗",
+      "register": "アカウントを登録",
+      "password_changed": "自分のパスワードを変更",
+      "user_created": "ユーザー {target} を追加",
+      "user_updated": "ユーザー {target} を編集",
+      "user_deleted": "ユーザー {target} を削除",
+      "settings_updated": "サーバー設定を変更",
+      "link_created": "「{target}」の公開リンクを作成"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "tab": {
+    "overview": "概览",
+    "users": "用户",
+    "settings": "服务器设置",
+    "audit": "操作日志"
+  },
+  "stats": {
+    "users": "用户",
+    "files": "文件",
+    "folders": "文件夹",
+    "used": "用户已存储",
+    "disk": "服务器磁盘",
+    "diskFree": "共 {total}，剩余 {free}",
+    "database": "数据库",
+    "topUsers": "各用户存储用量"
+  },
+  "users": {
+    "add": "添加用户",
+    "edit": "编辑 {name}",
+    "role": "角色",
+    "roleHint": {
+      "admin": "管理用户和服务器设置，也拥有自己的文件。",
+      "member": "可以上传、整理和共享文件。",
+      "viewer": "只能查看和下载共享给自己的文件。"
+    },
+    "quota": "存储上限",
+    "quotaDefault": "服务器默认（{size}）",
+    "quotaCustom": "自定义",
+    "sizeGb": "大小（GB）",
+    "newPassword": "新密码（留空则不更改）",
+    "disabled": "已停用",
+    "disable": "停用账户",
+    "lastLogin": "上次登录",
+    "never": "从未",
+    "you": "你",
+    "deleteTitle": "删除 {name}？",
+    "deleteBody": "该账户及其共享将被移除。如何处理其文件？",
+    "transfer": "转移给我",
+    "transferHint": "文件将移到“我的文件”中名为“{name}”的文件夹，其回收站会被清空。",
+    "deleteFiles": "永久删除文件",
+    "deleteFilesHint": "此操作无法撤销。"
+  },
+  "settings": {
+    "general": "常规",
+    "siteName": "站点名称",
+    "announcement": "公告",
+    "announcementHint": "在页面顶部向所有人显示，留空则不显示。",
+    "perLanguage": "未填写的语言会使用默认语言的文字。",
+    "defaultLocale": "默认语言",
+    "defaultLocaleHint": "当访客浏览器请求的语言不受支持时使用。",
+    "color": "主题颜色",
+    "customColor": "自定义颜色",
+    "access": "访问",
+    "registration": "允许任何人注册",
+    "registrationRole": "新账户的角色",
+    "links": "允许公开链接",
+    "linksHint": "关闭后，现有链接也会失效。",
+    "sessionDays": "登录有效天数",
+    "storage": "存储",
+    "defaultQuota": "每位用户的默认存储上限（GB）",
+    "maxUpload": "单个文件大小上限（GB）",
+    "zeroUnlimited": "0 表示不限",
+    "trashDays": "回收站保留天数",
+    "zeroNever": "0 表示永不删除"
+  },
+  "audit": {
+    "time": "时间",
+    "who": "用户",
+    "what": "操作",
+    "address": "IP 地址",
+    "more": "加载更多",
+    "action": {
+      "setup": "初始化服务器",
+      "login": "登录",
+      "login_failed": "尝试以 {target} 登录失败",
+      "register": "注册账户",
+      "password_changed": "更改了自己的密码",
+      "user_created": "添加用户 {target}",
+      "user_updated": "编辑用户 {target}",
+      "user_deleted": "删除用户 {target}",
+      "settings_updated": "更改服务器设置",
+      "link_created": "为“{target}”创建公开链接"
+    }
+  }
+}

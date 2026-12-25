@@ -1,0 +1,86 @@
+{
+  "tab": {
+    "overview": "Overview",
+    "users": "Users",
+    "settings": "Server settings",
+    "audit": "Activity log"
+  },
+  "stats": {
+    "users": "Users",
+    "files": "Files",
+    "folders": "Folders",
+    "used": "Stored by users",
+    "disk": "Server disk",
+    "diskFree": "{free} free of {total}",
+    "database": "Database",
+    "topUsers": "Storage by user"
+  },
+  "users": {
+    "add": "Add user",
+    "edit": "Edit {name}",
+    "role": "Role",
+    "roleHint": {
+      "admin": "Manages users and server settings, and has their own files.",
+      "member": "Uploads, organizes and shares files.",
+      "viewer": "Only views and downloads what is shared with them."
+    },
+    "quota": "Storage limit",
+    "quotaDefault": "Server default ({size})",
+    "quotaCustom": "Custom",
+    "sizeGb": "Size in GB",
+    "newPassword": "New password (leave empty to keep)",
+    "disabled": "Disabled",
+    "disable": "Disable account",
+    "lastLogin": "Last sign-in",
+    "never": "Never",
+    "you": "You",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The account and its shares will be removed. What should happen to its files?",
+    "transfer": "Transfer to me",
+    "transferHint": "Files move to a folder named “{name}” in My files. Their trash is emptied.",
+    "deleteFiles": "Delete files forever",
+    "deleteFilesHint": "This can’t be undone."
+  },
+  "settings": {
+    "general": "General",
+    "siteName": "Site name",
+    "announcement": "Announcement",
+    "announcementHint": "Shown to everyone at the top of the page. Leave empty for none.",
+    "perLanguage": "Empty languages use the text for the default language.",
+    "defaultLocale": "Default language",
+    "defaultLocaleHint": "Used when a visitor’s browser asks for a language this site doesn’t have.",
+    "color": "Theme color",
+    "customColor": "Custom color",
+    "access": "Access",
+    "registration": "Allow anyone to register",
+    "registrationRole": "Role for new accounts",
+    "links": "Allow public links",
+    "linksHint": "Turning this off stops existing links from working.",
+    "sessionDays": "Days before signing in again",
+    "storage": "Storage",
+    "defaultQuota": "Default storage limit per user, in GB",
+    "maxUpload": "Largest file, in GB",
+    "zeroUnlimited": "0 means unlimited",
+    "trashDays": "Days before trash is deleted",
+    "zeroNever": "0 means never"
+  },
+  "audit": {
+    "time": "Time",
+    "who": "User",
+    "what": "Action",
+    "address": "IP address",
+    "more": "Load more",
+    "action": {
+      "setup": "Set up the server",
+      "login": "Signed in",
+      "login_failed": "Failed sign-in as {target}",
+      "register": "Registered an account",
+      "password_changed": "Changed their password",
+      "user_created": "Added user {target}",
+      "user_updated": "Edited user {target}",
+      "user_deleted": "Deleted user {target}",
+      "settings_updated": "Changed server settings",
+      "link_created": "Created a public link to {target}"
+    }
+  }
+}

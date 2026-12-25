@@ -1,0 +1,14 @@
+{
+  "profile": "プロフィール",
+  "appearance": "外観",
+  "security": "パスワード",
+  "currentPassword": "現在のパスワード",
+  "newPassword": "新しいパスワード",
+  "changePassword": "パスワードを変更",
+  "passwordChanged": "パスワードを変更し、ほかの端末からログアウトしました。",
+  "sessions": "ログイン中の端末",
+  "thisDevice": "この端末",
+  "revoke": "端末をログアウト",
+  "unknownDevice": "不明な端末",
+  "device": "{os} の {browser}"
+}

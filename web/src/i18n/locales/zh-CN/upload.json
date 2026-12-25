@@ -1,0 +1,20 @@
+{
+  "uploading": "正在上传 {count, plural, other {# 个文件}}",
+  "finished": "{count, plural, other {# 个文件}}上传完成",
+  "failed": "{count, plural, other {# 个文件}}上传失败",
+  "left": "剩余 {time}",
+  "waiting": "等待中",
+  "paused": "已暂停",
+  "reconnecting": "连接中断，正在重连",
+  "pause": "暂停",
+  "resume": "继续",
+  "cancel": "取消上传",
+  "expand": "展开上传列表",
+  "collapse": "收起上传列表",
+  "conflictTitle": "{count, plural, other {# 个文件}}已存在",
+  "conflictBody": "“{folder}”中已有同名文件：",
+  "conflictMore": "以及另外 {count, plural, other {# 个}}",
+  "keepBoth": "保留两者",
+  "replace": "替换",
+  "skip": "跳过"
+}
