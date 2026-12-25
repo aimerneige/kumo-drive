@@ -1,0 +1,36 @@
+{
+  "name": "kumo-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "i18n": "node scripts/i18n.mjs",
+    "icons": "node scripts/icons.mjs",
+    "check": "npm run i18n -- --check && tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "build": "npm run check && vite build",
+    "e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto-flex": "^5.3.2",
+    "@material/material-color-utilities": "^0.4.0",
+    "@tanstack/react-query": "^5.108.9",
+    "intl-messageformat": "^13.0.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
+    "@material-symbols/svg-400": "^0.51.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

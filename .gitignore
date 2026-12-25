@@ -1,0 +1,10 @@
+node_modules/
+/data/
+/server/data/
+/server/kumo
+/server/internal/webui/dist/*
+!/server/internal/webui/dist/.gitkeep
+web/test-results/
+*.db
+*.log
+.env
