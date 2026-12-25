@@ -66,7 +66,7 @@ export function IconButton({ icon, label, selected, className, size, ...rest }: 
 export function Checkbox({ checked, mixed, label, onChange }: { checked: boolean; mixed?: boolean; label: string; onChange(v: boolean): void }) {
   return (
     <button type="button" role="checkbox" aria-checked={mixed ? 'mixed' : checked} aria-label={label} className="checkbox state"
-      onPointerDown={ripple} onClick={(e) => { e.stopPropagation(); onChange(!checked) }} onDoubleClick={(e) => e.stopPropagation()}>
+      onPointerDown={ripple} onClick={(e) => { e.stopPropagation(); onChange(!checked) }}>
       <span className="box">
         <svg viewBox="0 0 18 18"><path d={mixed ? 'M4 9H14' : 'M4 9.2 7.6 12.8 14.2 5.6'} pathLength={1} /></svg>
       </span>

@@ -7,7 +7,7 @@ import { ApiError, startDownload, type Node, type Source } from '../lib/api'
 import { isText, kindOf } from '../lib/files'
 import { Button, IconButton, Loading, spring } from '../ui/core'
 import { useModal } from '../ui/overlay'
-import { FileIcon } from './items'
+import { FileIcon, isSecondClick } from './items'
 
 const TEXT_LIMIT = 512 * 1024
 
@@ -103,7 +103,7 @@ function Body({ nodes, node, source, onGo, onClose }: ViewerProps & { node: Node
         <div className="viewer-title"><b translate="no">{node.name}</b><small>{fmt.bytes(node.size)}</small></div>
         <IconButton icon="download" label={t('files.download')} onClick={() => startDownload(source.content(node.id, true))} />
       </header>
-      <div className="viewer-stage" onClick={(e) => (e.target as Element).classList.contains('viewer-page') && onClose()}>
+      <div className="viewer-stage" onClick={(e) => !isSecondClick(e) && (e.target as Element).classList.contains('viewer-page') && onClose()}>
         <AnimatePresence initial={false} mode="popLayout" custom={dir}>
           <motion.div key={node.id} className="viewer-page" custom={dir}
             variants={{ in: (d: number) => ({ x: d * 120, opacity: 0 }), on: { x: 0, opacity: 1 }, out: (d: number) => ({ x: d * -120, opacity: 0 }) }}

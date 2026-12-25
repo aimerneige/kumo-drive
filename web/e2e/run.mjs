@@ -123,8 +123,21 @@ const tests = {
     await page.keyboard.press('Escape')
     await page.locator('.viewer').waitFor({ state: 'detached' })
 
-    // drag two files into the folder
+    // one click opens a folder; a right click or its menu selects nothing
+    await item(page, '写真').click()
+    await page.getByText('This folder is empty').waitFor()
+    await page.goBack()
+    await item(page, 'dot.png').click({ button: 'right' })
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('.selbar').count(), 0)
     await item(page, 'dot.png').click()
+    await page.locator('.viewer').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.viewer').waitFor({ state: 'detached' })
+
+    // drag two files into the folder
+    await item(page, 'dot.png').hover()
+    await item(page, 'dot.png').getByRole('checkbox').click()
     await item(page, 'big.bin').click({ modifiers: ['Control'] })
     await page.getByText('2 selected').waitFor()
     await item(page, 'dot.png').dragTo(item(page, '写真'))
@@ -132,13 +145,13 @@ const tests = {
     await item(page, 'dot.png').waitFor({ state: 'detached' })
 
     // trash with the keyboard, then undo
-    await item(page, 'notes10.txt').click()
+    await item(page, 'notes10.txt').click({ modifiers: ['Control'] })
     await page.keyboard.press('Delete')
     await item(page, 'notes10.txt').waitFor({ state: 'detached' })
     await page.getByRole('button', { name: 'Undo' }).click()
     await item(page, 'notes10.txt').waitFor()
 
-    await item(page, 'notes10.txt').click()
+    await item(page, 'notes10.txt').focus() // no selection needed
     await page.keyboard.press('F2')
     await page.getByLabel('Name', { exact: true }).fill('ノート.txt')
     await page.keyboard.press('Enter')
@@ -272,7 +285,7 @@ const tests = {
     await page.locator('.fab').click()
     await check('new menu')
     await page.keyboard.press('Escape')
-    await item(page, 'sample.txt').click()
+    await item(page, 'sample.txt').click({ modifiers: ['Control'] })
     await check('selection')
     await page.locator('.selbar .icon-btn').last().click()
     await check('item menu')

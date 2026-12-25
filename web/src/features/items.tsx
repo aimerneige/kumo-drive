@@ -41,20 +41,28 @@ type ItemProps = ItemHandlers & {
   node: Node; index: number; source: Source; grid: boolean; selected: boolean; selecting: boolean; animateLayout: boolean; showOwner: boolean; trash: boolean
 }
 
-let lastPointer = 'mouse'
-addEventListener('pointerdown', (e) => (lastPointer = e.pointerType), true)
+// One click opens. People used to double-clicking send a second click, which
+// would land on whatever has just appeared, so one at the same spot is ignored.
+let opened = { at: -Infinity, x: 0, y: 0 }
+export const isSecondClick = (e: MouseEvent) =>
+  performance.now() - opened.at < 500 && Math.hypot(e.clientX - opened.x, e.clientY - opened.y) < 8
 
 const Item = memo(function Item({ node: n, index, source, grid, selected, selecting, animateLayout, showOwner, trash, ...on }: ItemProps) {
   const { t, fmt } = useI18n()
   const [over, setOver] = useState(false)
   const droppable = n.is_dir && on.canDrop
   const click = (e: MouseEvent) => {
-    if (!on.onPick || (lastPointer === 'touch' && !selecting)) return on.onOpen(n)
-    on.onPick(n, { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey || lastPointer === 'touch' })
+    if (isSecondClick(e)) return
+    const mod = e.ctrlKey || e.metaKey
+    // Once something is selected, plain clicks extend the selection. Items in
+    // the trash cannot be opened, so there a click always selects.
+    if (on.onPick && (mod || e.shiftKey || selecting || trash)) return on.onPick(n, { shift: e.shiftKey, toggle: mod || !e.shiftKey })
+    opened = { at: performance.now(), x: e.clientX, y: e.clientY }
+    on.onOpen(n)
   }
   const check = on.onPick && <Checkbox checked={selected} label={t('files.select', { name: n.name })} onChange={() => on.onPick!(n, { shift: false, toggle: true })} />
   const more = on.onMenu && (
-    <IconButton icon="more_vert" size="small" label={t('common.more')} onClick={(e) => { e.stopPropagation(); on.onMenu!(n, e) }} onDoubleClick={(e) => e.stopPropagation()} />
+    <IconButton icon="more_vert" size="small" label={t('common.more')} onClick={(e) => { e.stopPropagation(); on.onMenu!(n, e) }}/>
   )
   const badges = (
     <span className="badges">
@@ -69,7 +77,7 @@ const Item = memo(function Item({ node: n, index, source, grid, selected, select
       className={`item-wrap ${n.is_dir ? 'dir' : 'file'}`} style={{ '--i': Math.min(index, 24) } as CSSProperties}>
       <div role="row" aria-selected={selected} aria-label={n.name} tabIndex={0} data-id={n.id} draggable={!!on.onDragStart && n.can_remove && !trash}
         className={`item state ${grid ? (n.is_dir ? 'folder-card' : 'card') : 'line'} ${selected ? 'selected' : ''} ${over ? 'drop' : ''}`}
-        onPointerDown={ripple} onClick={click} onDoubleClick={() => on.onPick && on.onOpen(n)}
+        onPointerDown={ripple} onClick={click}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
           if (e.key === 'Enter') on.onOpen(n)

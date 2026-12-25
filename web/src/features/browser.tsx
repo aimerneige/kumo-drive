@@ -65,6 +65,11 @@ export function Browser({ view }: { view: View }) {
 
   useEffect(() => useHere.setState({ id: writable ? id : '', name: writable ? title : t('nav.files'), writable: canWrite(me) && (view !== 'folder' || writable) }), [id, title, writable, me, view, t])
   useEffect(() => setSelected(new Set()), [view, id, query, type])
+  // Forget items that are gone, or an invisible selection would capture clicks.
+  useEffect(() => setSelected((s) => {
+    const left = items.filter((n) => s.has(n.id)).map((n) => n.id)
+    return left.length === s.size ? s : new Set(left)
+  }), [items])
   useEffect(() => { document.title = title }, [title])
 
   const preview = params.get('preview')
@@ -120,7 +125,6 @@ export function Browser({ view }: { view: View }) {
 
   const onMenu = (n: Node, e: MouseEvent) => {
     const nodes = selected.has(n.id) ? sel : [n]
-    if (!selected.has(n.id)) setSelected(new Set([n.id]))
     setMenu({ at: e.type === 'click' ? below(e.currentTarget, 'end') : { x: e.clientX, y: e.clientY }, nodes })
   }
 
@@ -128,12 +132,15 @@ export function Browser({ view }: { view: View }) {
     const key = (e: KeyboardEvent) => {
       if (document.querySelector('[data-modal]') || (e.target as Element).matches?.('input, textarea, select')) return
       const mod = e.ctrlKey || e.metaKey
+      // Without a selection, shortcuts act on the focused item.
+      const focused = (document.activeElement as HTMLElement | null)?.dataset.id
+      const on = sel.length ? sel : items.filter((n) => n.id === focused)
       if (e.key === 'Escape') setSelected(new Set())
       else if (mod && e.key === 'a') [e.preventDefault(), setSelected(new Set(items.map((i) => i.id)))]
-      else if (sel.length && e.key === 'Delete') {
-        if (view === 'trash') open({ type: 'purge', nodes: sel })
-        else if (sel.every((n) => n.can_remove)) act.trash.mutate(sel)
-      } else if (sel.length === 1 && e.key === 'F2' && sel[0].perm !== 'read' && view !== 'trash') open({ type: 'rename', node: sel[0] })
+      else if (on.length && e.key === 'Delete') {
+        if (view === 'trash') open({ type: 'purge', nodes: on })
+        else if (on.every((n) => n.can_remove)) act.trash.mutate(on)
+      } else if (on.length === 1 && e.key === 'F2' && on[0].perm !== 'read' && view !== 'trash') open({ type: 'rename', node: on[0] })
       else if (e.key.startsWith('Arrow') && (e.target as Element).matches?.('.item, body')) {
         const all = [...document.querySelectorAll<HTMLElement>('.items .item')]
         const cur = document.activeElement as HTMLElement
@@ -157,7 +164,6 @@ export function Browser({ view }: { view: View }) {
   const startDrag = (n: Node, e: DragEvent) => {
     const nodes = selected.has(n.id) ? sel : [n]
     if (!nodes.every((x) => x.can_remove)) return e.preventDefault()
-    if (!selected.has(n.id)) setSelected(new Set([n.id]))
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('application/x-kumo', '1')
     ghost.current!.textContent = nodes.length === 1 ? n.name : t('files.dragging', { count: nodes.length })
