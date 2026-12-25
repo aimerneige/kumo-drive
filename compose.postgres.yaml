@@ -1,0 +1,14 @@
+services:
+  kumo:
+    environment:
+      KUMO_DB_DRIVER: postgres
+      KUMO_DB_DSN: host=db user=kumo password=${DB_PASSWORD:?set DB_PASSWORD} dbname=kumo sslmode=disable
+    depends_on: { db: { condition: service_healthy } }
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: kumo, POSTGRES_DB: kumo, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "kumo"], interval: 3s, retries: 20 }
+volumes:
+  db:

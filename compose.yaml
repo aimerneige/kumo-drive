@@ -1,0 +1,11 @@
+# SQLite（默认）：docker compose up -d
+# PostgreSQL：    docker compose -f compose.yaml -f compose.postgres.yaml up -d
+# MySQL：         docker compose -f compose.yaml -f compose.mysql.yaml up -d
+services:
+  kumo:
+    build: .
+    restart: unless-stopped
+    ports: ["8090:8090"]
+    volumes: ["kumo:/data"]
+volumes:
+  kumo:

@@ -1,0 +1,14 @@
+services:
+  kumo:
+    environment:
+      KUMO_DB_DRIVER: mysql
+      KUMO_DB_DSN: kumo:${DB_PASSWORD:?set DB_PASSWORD}@tcp(db:3306)/kumo
+    depends_on: { db: { condition: service_healthy } }
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment: { MYSQL_USER: kumo, MYSQL_DATABASE: kumo, MYSQL_PASSWORD: "${DB_PASSWORD}", MYSQL_RANDOM_ROOT_PASSWORD: "yes" }
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ukumo -p$$MYSQL_PASSWORD"], interval: 3s, retries: 40 }
+volumes:
+  db:
